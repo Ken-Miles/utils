@@ -15,8 +15,10 @@ else:
     UTC = datetime.timezone.utc
 
 __all__ = (
+    'UTC',
     'utcnow',
     'now',
+    'time',
 )
 
 
