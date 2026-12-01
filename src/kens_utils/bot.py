@@ -160,6 +160,7 @@ class BotU(AutoShardedBot):
     def avatar_url(self) -> str:
         """
         Get's the bot's custom avatar URL. If the bot has no avatar, raises :class:`AttributeError`.
+
         .. note::
             You likely want to use :attr:`display_avatar_url` instead, which will return the default avatar if no custom avatar is set, as opposed to raising an error.
 
@@ -222,7 +223,7 @@ class BotU(AutoShardedBot):
     # @discord.utils.copy_doc(commands.Bot.application_info)
     async def application_info(self) -> discord.AppInfo:
         """|coro|
-        It is recommend to call :func:`.get_or_fetch_application_info` instead of this method unless you want to fetch the application info again.
+        It is recommend to call :meth:`.get_or_fetch_application_info` instead of this method unless you want to fetch the application info again.
 
         Subclass Method updated to cache the application info when it is fetched.
 
@@ -242,7 +243,7 @@ class BotU(AutoShardedBot):
     async def get_or_fetch_application_info(self) -> discord.AppInfo:
         """Returns cached application info if it exists, else fetches it. Will error if fetch fails.
 
-        Calls :func:`.application_info` if the application info is not cached, which will cache it for future calls.
+        Calls :meth:`.application_info` if the application info is not cached, which will cache it for future calls.
 
         Returns
         -------
@@ -263,7 +264,7 @@ class BotU(AutoShardedBot):
     async def fetch_application_emoji(self, emoji_id: int, /) -> discord.Emoji | None:
         """Fetches a specific application emoji by ID. Will error if fetch fails.
 
-        You probably want to use :func:`.get_or_fetch_application_emoji` instead of this method
+        You probably want to use :meth:`.get_or_fetch_application_emoji` instead of this method
         unless you want to fetch the emoji again, as this method will cache the emoji when fetched for future calls.
 
         Parameters
@@ -285,7 +286,7 @@ class BotU(AutoShardedBot):
     async def get_or_fetch_application_emoji(self, emoji_id: int, /) -> discord.Emoji | None:
         """Returns a specific application emoji by ID from the cache if it exists, else fetches it. Will error if fetch fails.
 
-        Calls :func:`.fetch_application_emoji` if the emoji is not cached, which will cache it for future calls.
+        Calls :meth:`.fetch_application_emoji` if the emoji is not cached, which will cache it for future calls.
 
         Parameters
         ----------
@@ -305,7 +306,7 @@ class BotU(AutoShardedBot):
 
     async def fetch_application_emojis(self) -> list[discord.Emoji]:
         """Fetches all of the bot's application emojis. Will error if fetch fails.
-        You probably want to use :func:`.get_or_fetch_application_emojis` instead of this method
+        You probably want to use :meth:`.get_or_fetch_application_emojis` instead of this method
         unless you want to fetch the emojis again, as this method will cache the emojis when fetched for future calls.
 
         Returns
@@ -319,7 +320,7 @@ class BotU(AutoShardedBot):
     async def get_or_fetch_application_emojis(self) -> list[discord.Emoji]:
         """Returns cached application emojis if they exist, else fetches them. Will error if fetch fails.
 
-        Calls :func:`.fetch_application_emojis` if the emojis are not cached, which will cache them for future calls.
+        Calls :meth:`.fetch_application_emojis` if the emojis are not cached, which will cache them for future calls.
 
         Returns
         -------

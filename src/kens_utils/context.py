@@ -191,7 +191,7 @@ class ContextU(commands.Context):
         """
         The maximum file size that can be uploaded to Discord in bytes (in the context of the current guild, if there is one).
 
-        This method is a wrapper/calls the :meth:`src.methods.get_max_file_limit` method.
+        This method is a wrapper/calls the :func:`src.kens_utils.methods.get_max_file_upload_limit` function.
 
         Returns
         -------

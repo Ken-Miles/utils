@@ -321,7 +321,7 @@ class GoToPageButton(discord.ui.Button):
 class ButtonPaginator(BaseButtonPaginator):
     """
     .. note::
-        This class also has an alias of :class:`src.paginator.ThreeButtonPaginator` for ease of use.
+        This class also has an alias of ``ThreeButtonPaginator`` for ease of use.
 
     """
 
@@ -455,12 +455,12 @@ async def create_paginator(
 
     Parameters
     ----------
-    ctx: :class:`ContextU`
+    ctx : ContextU
         The context object.
-    pages  Sequence[Any]
-        The pages to paginate. Should be a List of :class:`discord.Embed`s or :class:`str`s.
-    paginator: Type[:class:`src.paginators.BaseButtonPaginator`]
-        The paginator to use. Defaults to :class:`src.paginators.BaseButtonPaginator`.
+    pages : Sequence[Any]
+        The pages to paginate. Should be a list of :class:`discord.Embed` or :class:`str` objects.
+    paginator : type[BaseButtonPaginator]
+        The paginator to use. Defaults to :class:`src.kens_utils.paginatorv1.BaseButtonPaginator`.
     author_id: Optional[:class:`int`]
         The ID of the author that requested this paginator. If provided, use of the paginator will be restricted to this user. Defaults to ``None``.
     timeout: Optional[:class:`float`]

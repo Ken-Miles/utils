@@ -287,7 +287,7 @@ class CommandU(commands.Command, Generic[CogT, P, T]):
 
             @commands.command()
             async def foo(self, ctx: ContextU, argument: str) -> None:
-                return await ctx.send(f'You selected {argument!}')
+                return await ctx.send(f'You selected {argument}')
 
             @foo.autocomplete('argument')
             async def foo_autocomplete(ctx: ContextU, value: str) -> Iterable[str]:

@@ -962,8 +962,8 @@ def oauth_url(
         The permissions the bot should have in the guild. Defaults to ``MISSING``..
     guild: :class:`discord.abc.Snowflake`
         The guild to preselect in the authorization screen. Defaults to ``MISSING``..
-    integration_type : Union[:class:`src.enums.IntegrationType`, :class:`int`]
-        The type of integration for the bot. Defaults to :class:`src.enums.IntegrationType.guild`.
+    integration_type : Union[:class:`src.kens_utils.enums.IntegrationType`, :class:`int`]
+        The type of integration for the bot. Defaults to :class:`src.kens_utils.enums.IntegrationType.guild`.
     redirect_uri: :class:`str`
         The redirect URI for the bot. Defaults to ``MISSING``.
     scopes: Iterable[:class:`str`]

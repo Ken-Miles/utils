@@ -1,13 +1,5 @@
-import datetime
-import os
-import re
-
-from sphinx.builders.gettext import GettextRenderer, I18nBuilder, MessageCatalogBuilder, ltz, should_write, timestamp
 from sphinx.builders.html import StandaloneHTMLBuilder
 from sphinx.environment.adapters.indexentries import IndexEntries
-from sphinx.locale import __
-from sphinx.util import status_iterator
-from sphinx.util.osutil import ensuredir
 from sphinx.writers.html5 import HTML5Translator
 
 
@@ -55,54 +47,6 @@ class DPYStandaloneHTMLBuilder(StandaloneHTMLBuilder):
             self.handle_page('genindex', genindexcontext, 'genindex.html')
 
 
-class DPYMessageCatalogBuilder(MessageCatalogBuilder):
-    _ADMONITION_REGEX = re.compile(r'\.\.\s*[a-zA-Z\_-]+::')
-
-    def finish(self) -> None:
-        # Bypass MessageCatalogBuilder.finish
-        I18nBuilder.finish(self)
-
-        # This is mostly copy pasted from Sphinx
-        # However, this allows
-        context = {
-            'version': self.config.version,
-            'copyright': self.config.copyright,
-            'project': self.config.project,
-            'last_translator': self.config.gettext_last_translator,
-            'language_team': self.config.gettext_language_team,
-            'ctime': datetime.datetime.fromtimestamp(timestamp, ltz).strftime('%Y-%m-%d %H:%M%z'),
-            'display_location': self.config.gettext_location,
-            'display_uuid': self.config.gettext_uuid,
-        }
-
-        REGEX = self._ADMONITION_REGEX
-        for textdomain, catalog in status_iterator(
-            self.catalogs.items(),
-            __('writing message catalogs... '),
-            'darkgreen',
-            len(self.catalogs),
-            self.app.verbosity,
-            lambda textdomain__: textdomain__[0],
-        ):
-            # noop if config.gettext_compact is set
-            ensuredir(os.path.join(self.outdir, os.path.dirname(textdomain)))
-
-            # Due to a bug in Sphinx where messages contain admonitions, this code makes it
-            # so they're suppressed from the output to prevent the output and CI from breaking
-            # This is quite a bandaid fix but it seems to work ok
-            # See https://github.com/sphinx-doc/sphinx/issues/10334
-            context['messages'] = [msg for msg in catalog if REGEX.search(msg.text) is None]
-
-            content = GettextRenderer(template_path='_templates/gettext', outdir=self.outdir).render(
-                'message.pot_t', context
-            )
-
-            pofn = os.path.join(self.outdir, textdomain + '.pot')
-            if should_write(pofn, content):
-                with open(pofn, 'w', encoding='utf-8') as pofile:
-                    pofile.write(content)
-
-
 def add_custom_jinja2(app):
     env = app.builder.templates.environment
     env.tests['prefixedwith'] = str.startswith
@@ -113,7 +57,6 @@ def add_builders(app):
     """This is necessary because RTD injects their own for some reason."""
     app.set_translator('html', DPYHTML5Translator, override=True)
     app.add_builder(DPYStandaloneHTMLBuilder, override=True)
-    app.add_builder(DPYMessageCatalogBuilder, override=True)
 
     try:
         original = app.registry.builders['readthedocs']

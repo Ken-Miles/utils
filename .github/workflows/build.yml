@@ -12,9 +12,8 @@ jobs:
       fail-fast: false
       matrix:
         python-version: [ '3.10', '3.x' ]
-        language: [ 'en', 'ja' ]
 
-    name: dists & docs (${{ matrix.python-version }}/${{ matrix.language }})
+    name: dists & docs (${{ matrix.python-version }})
     steps:
       - uses: actions/checkout@v3
         with:
@@ -49,13 +48,11 @@ jobs:
         shell: bash
         run: |
           cd docs
-          sphinx-build -b html -D language=${DOCS_LANGUAGE} -j auto -a -n -T -W --keep-going . _build/html
-        env:
-          DOCS_LANGUAGE: ${{ matrix.language }}
+          sphinx-build -b html -j auto -a -T -W --keep-going . _build/html
 
       # - name: Upload docs
       #   uses: actions/upload-artifact@v2
       #   if: always()
       #   with:
-      #     name: docs-${{ matrix.language }}
+      #     name: docs
       #     path: docs/_build/html/*

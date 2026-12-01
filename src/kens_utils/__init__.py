@@ -45,3 +45,6 @@ from .umbra_async_config import *  # context
 from .umbra_ui import *  # context, views
 from .views import *
 from .viewsv2 import *
+
+# last, so the cog's `from .. import ...` names are all defined by the time it loads
+from .cogs.public_info import PublicInfoCommands as PublicInfoCommands
