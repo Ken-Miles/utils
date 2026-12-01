@@ -16,7 +16,7 @@ import discord
 from discord import app_commands
 from discord.utils import MISSING
 
-from .clock import now, utcnow
+from .clock import now, time, utcnow
 from .constants import (
     CODEBLOCK_LANGUAGES,
     DISCORD_FILE_SIZE_LIMIT,
@@ -57,6 +57,7 @@ __all__ = (
     'snowflake_timestamp',
     'utcnow',
     'now',
+    'time',
     'get_any_key',
     'create_codeblock',
     '_autocomplete',
