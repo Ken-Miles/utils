@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import datetime
 from typing import TYPE_CHECKING, Any
 
 import discord
@@ -12,7 +11,7 @@ try:
 except ImportError:
     emojidict = {}
 
-from .methods import makeembed_bot
+from .methods import makeembed_bot, utcnow
 from .views import _disable_items
 
 if TYPE_CHECKING:
@@ -517,7 +516,7 @@ def generate_pages(
     # """Generate pages for an Embed Paginator
 
     if not kwargs.get('timestamp', None):
-        kwargs['timestamp'] = datetime.datetime.now()
+        kwargs['timestamp'] = utcnow()
 
     embeds = []
 

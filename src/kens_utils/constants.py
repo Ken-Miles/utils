@@ -9,6 +9,8 @@ from typing import TYPE_CHECKING, Annotated, Literal
 
 import yaml
 
+from .clock import utcnow
+
 if TYPE_CHECKING:
     from discord import app_commands
 
@@ -2357,7 +2359,7 @@ permission_descriptions: Annotated[
 
 # https://canary.discord.com/channels/613425648685547541/697138785317814292/1318633773713064049 in Discord Developers discord server
 discord_file_size_change_date = datetime.datetime(2024, 1, 25)
-now = datetime.datetime.now()
+now = utcnow().replace(tzinfo=None)  # naive to match the naive date above
 
 if now < discord_file_size_change_date:
     DISCORD_FILE_SIZE_LIMIT: Annotated[

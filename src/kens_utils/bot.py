@@ -35,7 +35,7 @@ from discord.ext.commands import AutoShardedBot
 from discord.utils import deprecated
 
 from .context import ContextU
-from .methods import makeembed_failedaction
+from .methods import makeembed_failedaction, utcnow
 from .tree import MentionableTree
 
 if TYPE_CHECKING:
@@ -320,14 +320,14 @@ class BotU(AutoShardedBot):
 
     async def on_shard_resumed(self, shard_id: int):
         # log.info('Shard ID %s has resumed...', shard_id)
-        self.resumes[shard_id].append(discord.utils.utcnow())
+        self.resumes[shard_id].append(utcnow())
 
     async def on_shard_ready(self, shard_id: int):
         # log.info('Shard ID %s has connected...', shard_id)
-        self.identifies[shard_id].append(discord.utils.utcnow())
+        self.identifies[shard_id].append(utcnow())
 
     def _clear_gateway_data(self) -> None:
-        one_week_ago = discord.utils.utcnow() - datetime.timedelta(days=7)
+        one_week_ago = utcnow() - datetime.timedelta(days=7)
         for shard_id, dates in self.identifies.items():
             to_remove = [index for index, dt in enumerate(dates) if dt < one_week_ago]
             for index in reversed(to_remove):
@@ -340,7 +340,7 @@ class BotU(AutoShardedBot):
 
     async def before_identify_hook(self, shard_id: int, *, initial: bool):
         self._clear_gateway_data()
-        self.identifies[shard_id].append(discord.utils.utcnow())
+        self.identifies[shard_id].append(utcnow())
         await super().before_identify_hook(shard_id, initial=initial)
 
     # async def add_to_blacklist(self, object_id: int):
@@ -850,7 +850,7 @@ class BotU(AutoShardedBot):
 
     async def on_ready(self):
         if not hasattr(self, 'uptime'):
-            self.uptime = discord.utils.utcnow()
+            self.uptime = utcnow()
 
     async def get_command_mention(self, command: str | commands.Command):
         """Gets the Mention string for a command. If the tree is a MentionableTree, it will return the mention string for the command.

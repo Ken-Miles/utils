@@ -31,6 +31,7 @@ from ..src.kens_utils.methods import (
     oauth_url,
     send_modal_hybrid,
     string_io,
+    utcnow,
 )
 
 # ============================================================
@@ -179,9 +180,9 @@ def test_makeembed_sets_fields(
 
 
 def test_makeembed_bot_defaults_footer_and_timestamp_when_no_bot():
-    before = dt.datetime.now(dt.timezone.utc)
+    before = utcnow()
     e = makeembed_bot(description='x')
-    after = dt.datetime.now(dt.timezone.utc)
+    after = utcnow()
 
     assert isinstance(e.timestamp, dt.datetime)
 
@@ -223,13 +224,13 @@ def test_dctimestamp_with_datetime_and_default_style():
 
 
 def test_dctimestamp_with_int_and_none_style():
-    unix_ts = int(time.time())
+    unix_ts = int(utcnow().timestamp())
     s = dctimestamp(unix_ts, format=None)
     assert s == f'<t:{unix_ts}>'
 
 
 def test_dctimestamp_with_float_and_R_style():
-    unix_ts = float(int(time.time()))
+    unix_ts = float(int(utcnow().timestamp()))
     s = dctimestamp(unix_ts, format='R')
     assert re.fullmatch(r'<t:\d+:R>', s)
 

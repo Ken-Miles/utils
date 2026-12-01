@@ -36,6 +36,7 @@ from discord.ext.commands.bot import BotBase
 from discord.ext.commands.core import GroupMixin
 from discord.utils import deprecated
 
+from .clock import utcnow
 from .context import ContextU
 from .tree import MentionableTree
 
@@ -119,7 +120,7 @@ class ClientU(discord.Client):
 
         await self.get_or_fetch_application_emojis()
 
-        self.started_at = discord.utils.utcnow()
+        self.started_at = utcnow()
 
         return await super().setup_hook()
 
@@ -821,7 +822,7 @@ class ClientU(discord.Client):
     # TODO: determine if this is called or usable by clients/bots
     async def on_ready(self):
         if not hasattr(self, 'uptime'):
-            self.uptime = discord.utils.utcnow()
+            self.uptime = utcnow()
 
     # cache listeners
     async def _maybe_update_user_cache(self, snowflake: discord.abc.Snowflake | None = None):
@@ -875,11 +876,11 @@ class AutoShardedClientU(ClientU, AutoShardedClient):
 
     async def before_identify_hook(self, shard_id: int, *, initial: bool):
         self._clear_gateway_data()
-        self.identifies[shard_id].append(discord.utils.utcnow())
+        self.identifies[shard_id].append(utcnow())
         await super().before_identify_hook(shard_id, initial=initial)
 
     def _clear_gateway_data(self) -> None:
-        one_week_ago = discord.utils.utcnow() - datetime.timedelta(days=7)
+        one_week_ago = utcnow() - datetime.timedelta(days=7)
         for shard_id, dates in self.identifies.items():
             to_remove = [index for index, dt in enumerate(dates) if dt < one_week_ago]
             for index in reversed(to_remove):
@@ -892,11 +893,11 @@ class AutoShardedClientU(ClientU, AutoShardedClient):
 
     async def on_shard_resumed(self, shard_id: int):
         # log.info('Shard ID %s has resumed...', shard_id)
-        self.resumes[shard_id].append(discord.utils.utcnow())
+        self.resumes[shard_id].append(utcnow())
 
     async def on_shard_ready(self, shard_id: int):
         # log.info('Shard ID %s has connected...', shard_id)
-        self.identifies[shard_id].append(discord.utils.utcnow())
+        self.identifies[shard_id].append(utcnow())
 
 
 @discord.utils.copy_doc(commands.Bot)

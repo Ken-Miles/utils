@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 import sys
-import time
 from typing import TYPE_CHECKING
 
 from discord.ext import commands
 from sentry_sdk import capture_exception, new_scope
 
 from ..cog import CogU
-from ..methods import dctimestamp
+from ..methods import dctimestamp, utcnow
 
 if TYPE_CHECKING:
     from ..bot import BotU
@@ -81,7 +80,7 @@ class ErrorHandler(CogU, hidden=True):
             message = str(error)
 
         elif isinstance(error, commands.CommandOnCooldown):
-            message = f'This command is on cooldown. Please try again {dctimestamp(int(time.time() + error.retry_after) + 1, "R")}.'
+            message = f'This command is on cooldown. Please try again {dctimestamp(int(utcnow().timestamp() + error.retry_after) + 1, "R")}.'
 
         elif isinstance(error, commands.MissingRequiredArgument):
             message = f'Missing required argument: `{error.param.name}`'

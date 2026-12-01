@@ -19,6 +19,7 @@ from dateutil.relativedelta import relativedelta
 from discord import app_commands
 from discord.ext import commands
 
+from .clock import utcnow
 from .danny_formats import format_dt as format_dt
 from .danny_formats import human_join, plural
 
@@ -72,7 +73,7 @@ class ShortTime:
 
         data = {k: int(v) for k, v in match.groupdict(default=0).items()}
         # assert isinstance(data, Dict[str, datetime.date])
-        now = now or datetime.datetime.now(datetime.timezone.utc)
+        now = now or utcnow()
         self.dt = now + relativedelta(**data)
         if tzinfo is not datetime.timezone.utc:
             self.dt = self.dt.astimezone(tzinfo)
@@ -119,7 +120,7 @@ class HumanTime:
         now: datetime.datetime | None = None,
         tzinfo: datetime.tzinfo = datetime.timezone.utc,
     ):
-        now = now or datetime.datetime.now(tzinfo)
+        now = now or utcnow().astimezone(tzinfo)
         dt, status = self.calendar.parseDT(argument, sourceTime=now, tzinfo=None)
         if not status.hasDateOrTime:
             raise commands.BadArgument('invalid time provided, try e.g. "tomorrow" or "3 days"')
@@ -361,7 +362,7 @@ def human_timedelta(
     brief: bool = False,
     suffix: bool = True,
 ) -> str:
-    now = source or datetime.datetime.now(datetime.timezone.utc)
+    now = source or utcnow()
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=datetime.timezone.utc)
 

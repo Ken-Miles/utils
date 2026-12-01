@@ -3,8 +3,6 @@ from __future__ import annotations
 import datetime
 import difflib
 import re
-import sys
-import time
 import uuid
 from collections import Counter
 from functools import lru_cache
@@ -18,6 +16,7 @@ import discord
 from discord import app_commands
 from discord.utils import MISSING
 
+from .clock import now, utcnow
 from .constants import (
     CODEBLOCK_LANGUAGES,
     DEFAULT_FOOTER_NAME,  # noqa: F401 - tests import it from here
@@ -41,11 +40,6 @@ if TYPE_CHECKING:
 
     from .context import ContextU
 
-if sys.version_info >= (3, 11):
-    UTC = datetime.UTC
-else:
-    UTC = datetime.timezone.utc
-
 # fmt: off
 __all__ = (
     'makeembed',
@@ -60,6 +54,7 @@ __all__ = (
     'parse_discord_snowflake',
     'snowflake_timestamp',
     'utcnow',
+    'now',
     'get_any_key',
     'create_codeblock',
     '_autocomplete',
@@ -256,7 +251,7 @@ def makeembed_bot(
     """
 
     if not timestamp:
-        timestamp = datetime.datetime.now()
+        timestamp = utcnow()
 
     # Only set footer to "made by owner" if a command user isn't provided
     if not footer:
@@ -552,12 +547,6 @@ def snowflake_timestamp(snowflake: int | str) -> datetime.datetime:
     """
 
     return parse_discord_snowflake(snowflake).datetime
-
-
-def utcnow() -> datetime.datetime:
-    """Returns the current UTC time as a timezone-aware datetime object.
-    Intended to be a drop-in replacement for the depricated :func:`datetime.datetime.utcnow` or :func:`discord.utils.utcnow` functions."""
-    return datetime.datetime.now(UTC)
 
 
 def get_any_key(
@@ -943,7 +932,7 @@ def generate_transaction_id(guild_id: int | None = None, user_id: int | None = N
         guild_id = 0
     if user_id is None:
         user_id = 0
-    return str(uuid.uuid5(uuid.NAMESPACE_DNS, f'{guild_id}-{user_id}-{time.time()}'))[:length]
+    return str(uuid.uuid5(uuid.NAMESPACE_DNS, f'{guild_id}-{user_id}-{utcnow().timestamp()}'))[:length]
 
 
 def oauth_url(

@@ -10,20 +10,20 @@ import datetime
 import sys
 
 import pytest
-from discord import utils as discord_utils
 from discord.ext import tasks as discord_tasks
 
 from ..src import loop as tasks_loop
+from ..src.kens_utils.methods import utcnow
 
 
 @pytest.mark.asyncio
 async def test_explicit_initial_runs_tomorrow_single():
-    now = discord_utils.utcnow()
+    now = utcnow()
 
     if not ((0, 4) < (now.hour, now.minute) < (23, 59)):
         await asyncio.sleep(5 * 60)  # sleep for 5 minutes
 
-    now = discord_utils.utcnow()
+    now = utcnow()
 
     has_run = False
 
@@ -31,7 +31,7 @@ async def test_explicit_initial_runs_tomorrow_single():
         nonlocal has_run
         has_run = True
 
-    time = discord_utils.utcnow() - datetime.timedelta(minutes=1)
+    time = utcnow() - datetime.timedelta(minutes=1)
 
     # a loop that should have an initial run tomorrow
     loop = tasks_loop(time=datetime.time(hour=time.hour, minute=time.minute))(inner)
@@ -47,12 +47,12 @@ async def test_explicit_initial_runs_tomorrow_single():
 
 @pytest.mark.asyncio
 async def test_explicit_initial_runs_tomorrow_multi():
-    now = discord_utils.utcnow()
+    now = utcnow()
 
     if not ((0, 4) < (now.hour, now.minute) < (23, 59)):
         await asyncio.sleep(5 * 60)  # sleep for 5 minutes
 
-    now = discord_utils.utcnow()
+    now = utcnow()
 
     # multiple times that are in the past for today
     times = []
@@ -97,7 +97,7 @@ def test_task_regression_issue7659():
     assert loop._get_next_sleep_time(before_midnight) == expected_before_midnight
     assert loop._get_next_sleep_time(after_midnight) == expected_after_midnight
 
-    today = datetime.date.today()
+    today = utcnow().date()
     minute_before = [datetime.datetime.combine(today, time, tzinfo=jst) - datetime.timedelta(minutes=1) for time in times]
 
     for before, expected_time in zip(minute_before, times):
@@ -117,7 +117,7 @@ def test_task_regression_issue7676():
         pass
 
     # Create pseudo UTC times
-    now = discord_utils.utcnow()
+    now = utcnow()
     today = now.date()
     times_before_in_utc = [
         datetime.datetime.combine(today, time, tzinfo=jst).astimezone(datetime.timezone.utc) - datetime.timedelta(minutes=1)
@@ -140,7 +140,7 @@ def test_task_is_imaginary():
     dt = datetime.datetime(2022, 3, 13, 2, 30, tzinfo=tz)
     assert discord_tasks.is_imaginary(dt)
 
-    now = discord_utils.utcnow()
+    now = utcnow()
     # UTC time is never imaginary or ambiguous
     assert not discord_tasks.is_imaginary(now)
 
@@ -155,7 +155,7 @@ def test_task_is_ambiguous():
     dt = datetime.datetime(2022, 11, 6, 1, 30, tzinfo=tz)
     assert discord_tasks.is_ambiguous(dt)
 
-    now = discord_utils.utcnow()
+    now = utcnow()
     # UTC time is never imaginary or ambiguous
     assert not discord_tasks.is_imaginary(now)
 
