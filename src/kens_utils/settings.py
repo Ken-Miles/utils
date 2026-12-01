@@ -44,6 +44,8 @@ class Settings:
     """The deferred reaction. None uses ``emojidict['thinking']``."""
     footer_name: str = DEFAULT_FOOTER_NAME
     """Shown as "Made by {footer_name}" when no bot owner can be found for a footer."""
+    help_description: str | None = None
+    """The line after "Hello, I'm {bot}!" on the help menu. None uses the bot's ``description``, then a generic line."""
 
     def get_loading_emoji(self) -> str:
         return self.loading_emoji or emojidict.get('thinking', '\U0001f4bb')
@@ -60,6 +62,7 @@ def configure(
     use_defer_emoji: bool | None = None,
     loading_emoji: str | None = None,
     footer_name: str | None = None,
+    help_description: str | None = None,
 ) -> Settings:
     """Sets the library's settings for this bot. Arguments left as None are unchanged.
 
@@ -77,6 +80,8 @@ def configure(
         Sets :attr:`Settings.loading_emoji`.
     footer_name: Optional[:class:`str`]
         Sets :attr:`Settings.footer_name`.
+    help_description: Optional[:class:`str`]
+        Sets :attr:`Settings.help_description`, the description on the help menu.
 
     Returns
     -------
@@ -95,4 +100,6 @@ def configure(
         settings.loading_emoji = loading_emoji
     if footer_name is not None:
         settings.footer_name = footer_name
+    if help_description is not None:
+        settings.help_description = help_description
     return settings
