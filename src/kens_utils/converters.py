@@ -109,19 +109,15 @@ class EmojiConverter(commands.EmojiConverter):
             #     # Try to get the emoji by name in application emojis.
             #     result = discord.utils.get(app_emojis, name=argument)
 
-            if result is None:
-                result = emoji.analyze(argument)
-                if result:
-                    result = discord.PartialEmoji.from_str(argument)
-                else:
-                    result = None
+            # emoji.analyze() returns a generator, which is always truthy, so count the emoji instead
+            if result is None and emoji.emoji_count(argument):
+                result = discord.PartialEmoji.from_str(argument)
 
+            # Shortcodes such as :smile: become unicode; plain text is left unchanged, so count again
             if result is None:
-                result = emoji.get_emoji_by_name(argument)  # pyright: ignore[reportPrivateImportUsage]  # exported at runtime, not in emoji's __all__
-                if result:
-                    result = discord.PartialEmoji.from_str(result)
-                else:
-                    result = None
+                shortcode_emoji = emoji.emojize(argument, language='alias')
+                if emoji.emoji_count(shortcode_emoji):
+                    result = discord.PartialEmoji.from_str(shortcode_emoji)
 
             if result is None:
                 raise commands.EmojiNotFound(argument)

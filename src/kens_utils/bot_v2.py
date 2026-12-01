@@ -5,7 +5,6 @@ import datetime
 import functools
 import weakref
 from collections import Counter, defaultdict
-from collections.abc import AsyncIterator, Callable, Coroutine, Iterable
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -17,6 +16,7 @@ import discord
 from discord import (
     AutoShardedClient,
     CategoryChannel,
+    Client,
     DMChannel,
     ForumChannel,
     Guild,
@@ -41,6 +41,8 @@ from .context import ContextU
 from .tree import MentionableTree
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator, Callable, Coroutine, Iterable
+
     from .cog import CogU
 
 # fmt: off
@@ -73,7 +75,7 @@ class BotBaseU(BotBase, GroupMixin[None]):
         return super().get_cog(name)  # type: ignore
 
     @property
-    def tree(self) -> MentionableTree[Any]:
+    def tree(self) -> MentionableTree[Client | AutoShardedClient]:
         """Overrides the base tree property to be the custom MentionableTree.
         This helps with better typing and typehinting for all tree-related operations."""
         return super().tree  # type: ignore
@@ -508,12 +510,12 @@ class ClientU(discord.Client):
             If the user is in a guild, it will return a Member.
             You must pass explicitly pass None for the guild if you wish to get a user not in a guild.
         """
-        user: User | Member
+        user: User | Member | None
         if guild is not None:
             user = await self.get_or_fetch_member(userid, guild)
             if user:
                 return user
-        user = self.get_user(userid)  # type: ignore | fuck you pyright
+        user = self.get_user(userid)
         if user is None:
             user = await self.fetch_user(userid)
         return user
@@ -906,7 +908,7 @@ class BotU(commands.Bot, BotBaseU, ClientU):
     socket_stats: Counter[str]
     command_types_used: Counter[bool]
     logging_handler: Any
-    old_tree_error = Callable[[discord.Interaction, discord.app_commands.AppCommandError], Coroutine[Any, Any, None]]
+    old_tree_error: Callable[[discord.Interaction, discord.app_commands.AppCommandError], Coroutine[Any, Any, None]]
     blacklist: list[int]
 
     def __init__(

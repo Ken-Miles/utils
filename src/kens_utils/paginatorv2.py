@@ -20,7 +20,6 @@ try:
 except ImportError:
     emojidict = {}
 
-from .paginatorv1 import GoToPageButton
 from .views import _disable_items
 
 # fmt: off
@@ -67,6 +66,11 @@ class BaseButtonPaginatorV2(discord.ui.LayoutView, Generic[PageT_co]):
 
     buttons_action_row: discord.ui.ActionRow[Self] = discord.ui.ActionRow(id=373)
     go_to_button_action_row: discord.ui.ActionRow[Self] | None = None
+
+    # Declared only for type checking: subclasses define these as @button callbacks, which
+    # replace the callback with the Button item on instance creation. update_buttons() asserts they exist.
+    previous_page: discord.ui.Button[Self]
+    next_page: discord.ui.Button[Self]
 
     def __init__(
         self,
@@ -116,10 +120,10 @@ class BaseButtonPaginatorV2(discord.ui.LayoutView, Generic[PageT_co]):
 
         self._buttons_container: discord.ui.Container | None = self._container
 
-        self.go_to_button: GoToPageButton | None = None
+        self.go_to_button: GoToPageButtonV2 | None = None
         if go_to_button:
             self.go_to_button_action_row = discord.ui.ActionRow(id=374)
-            self.go_to_button = GoToPageButton(self)  # pyright: ignore[reportArgumentType]  # v1 typed paginator; v2 is duck-compatible
+            self.go_to_button = GoToPageButtonV2(self)
             self.go_to_button_action_row.add_item(self.go_to_button)
             self.add_item(self.go_to_button_action_row)
 
@@ -207,9 +211,8 @@ class BaseButtonPaginatorV2(discord.ui.LayoutView, Generic[PageT_co]):
         assert hasattr(self, 'previous_page') and hasattr(self, 'next_page'), (
             'You must add the previous_page and next_page buttons to the paginator.'
         )
-        # hasattr above asserts these exist; subclasses define them as decorated buttons pyright cannot narrow.
-        self.previous_page.disabled = self.max_pages < 2 or self.current_page <= 0  # pyright: ignore[reportAttributeAccessIssue]
-        self.next_page.disabled = self.max_pages < 2 or self.current_page >= self.max_pages - 1  # pyright: ignore[reportAttributeAccessIssue]
+        self.previous_page.disabled = self.max_pages < 2 or self.current_page <= 0
+        self.next_page.disabled = self.max_pages < 2 or self.current_page >= self.max_pages - 1
         if self._container:
             self.add_item(self._container)
         if self._add_buttons_to_container:

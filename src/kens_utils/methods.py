@@ -19,19 +19,21 @@ from discord.utils import MISSING
 from .clock import now, utcnow
 from .constants import (
     CODEBLOCK_LANGUAGES,
-    DEFAULT_FOOTER_NAME,  # pyright: ignore[reportUnusedImport]  # noqa: F401 - tests import it from here
     DISCORD_FILE_SIZE_LIMIT,
     RE_URL,
     CodeblockLanguage,
     Snowflake,
     emojidict,
 )
+from .constants import (
+    DEFAULT_FOOTER_NAME as DEFAULT_FOOTER_NAME,  # noqa: F401 - tests import it from here
+)
 from .enums import IntegrationType
 from .settings import settings
 from .views import SendModalView
 
 if TYPE_CHECKING:
-    from collections.abc import Hashable, Iterable, Mapping, Sequence
+    from collections.abc import Iterable, Mapping, Sequence
 
     from discord.abc import Snowflake as DiscordSnowflake
     from discord.activity import ActivityTypes
@@ -133,6 +135,7 @@ def makeembed(
 
     embed = discord.Embed()
     # if title is not None:
+    # locale_str isn't a str subclass; str() it so the embed payload stays JSON-serialisable
     if title:
         embed.title = str(title)
     # if timestamp is not None:
@@ -550,13 +553,13 @@ def snowflake_timestamp(snowflake: int | str) -> datetime.datetime:
 
 
 def get_any_key(
-    keys: Iterable[Hashable],
+    keys: Iterable[str],
     d: Mapping[Any, Any],
     *,
     default: Any = None,
     case_sensitive: bool = False,
     try_spaces: bool = False,
-) -> tuple[Any, Any]:
+) -> tuple[Any, str | None]:
     """Tries to get any key from the provided dictionary.
 
     Parameters

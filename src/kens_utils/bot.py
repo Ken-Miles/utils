@@ -5,11 +5,11 @@ import datetime
 import functools
 import weakref  # Library's way of storing user cache
 from collections import Counter, defaultdict
-from collections.abc import AsyncIterator, Callable, Coroutine, Iterable
 from typing import (
     TYPE_CHECKING,
     Any,
     ParamSpec,
+    Protocol,
     TypeVar,
 )
 
@@ -39,6 +39,8 @@ from .methods import makeembed_failedaction, utcnow
 from .tree import MentionableTree
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator, Callable, Coroutine, Iterable
+
     from discord.app_commands import Translator
 
 # fmt: off
@@ -53,6 +55,12 @@ P = ParamSpec('P')
 ChannelT = TypeVar('ChannelT', GuildChannel, Thread, PrivateChannel)
 
 
+class ReminderProtocol(Protocol):
+    """The part of a consuming bot's reminder cog that the time converters use."""
+
+    async def get_tzinfo(self, user_id: int, /) -> datetime.tzinfo: ...
+
+
 @discord.utils.copy_doc(commands.AutoShardedBot)
 class BotU(AutoShardedBot):
     """A subclass of discord.ext.commands.AutoShardedBot with additional features."""
@@ -64,9 +72,13 @@ class BotU(AutoShardedBot):
     socket_stats: Counter[str]
     command_types_used: Counter[bool]
     logging_handler: Any
-    old_tree_error = Callable[[discord.Interaction, discord.app_commands.AppCommandError], Coroutine[Any, Any, None]]
+    old_tree_error: Callable[[discord.Interaction, discord.app_commands.AppCommandError], Coroutine[Any, Any, None]]
     blacklist: list
     started_at: datetime.datetime
+
+    # Not set by this library: the consuming bot must assign them, or accessing them raises AttributeError.
+    reminder: ReminderProtocol | None
+    stats_webhook: discord.Webhook
     _cached_application_emojis: list[discord.Emoji] = []
     # _application: discord.AppInfo
 
@@ -633,12 +645,12 @@ class BotU(AutoShardedBot):
             If the user is in a guild, it will return a Member.
             You must pass explicitly pass None for the guild if you wish to get a user not in a guild.
         """
-        user: User | Member
+        user: User | Member | None
         if guild is not None:
             user = await self.get_or_fetch_member(userid, guild)
             if user:
                 return user
-        user = self.get_user(userid)  # type: ignore | fuck you pyright
+        user = self.get_user(userid)
         if user is None:
             user = await self.fetch_user(userid)
         return user
