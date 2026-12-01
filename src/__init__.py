@@ -2,10 +2,10 @@ from .kens_utils import *  # Import all utilities
 
 # check if custom_constants exists, if so import
 try:
-    from .custom_constants import *  # type: ignore
+    from .custom_constants import *  # type: ignore  # file is git-ignored; absent in CI
 
     emojidict = constants.emojidict
-    emojidict.update(custom_constants.emojidict)
+    emojidict.update(custom_constants.emojidict)  # type: ignore
 except (ImportError, NameError, ModuleNotFoundError):
     pass
 

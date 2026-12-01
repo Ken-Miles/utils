@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING, NoReturn, TypeVar
 
 import discord
 from discord import app_commands
@@ -129,7 +129,7 @@ async def check_bot_permissions(ctx: ContextU, perms: dict[str, bool], *, check=
     return check(getattr(resolved, name, None) == value for name, value in perms.items())
 
 
-def _raise_missing_permissions(ctx: ContextU, perms: dict[str, bool], *, guild: bool):
+def _raise_missing_permissions(ctx: ContextU, perms: dict[str, bool], *, guild: bool) -> NoReturn:
     """Raise the same errors as discord.py's permission checks so the error handler can report which permissions are missing."""
     if not ctx.guild or isinstance(ctx.author, discord.User):
         raise commands.NoPrivateMessage()

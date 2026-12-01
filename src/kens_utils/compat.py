@@ -54,9 +54,7 @@ _NEW_PERMISSION_BITS = {
     'discord.PartialEmoji.from_str(value, client=client)',
     available=lambda *a, **k: _HAS_FROM_STR_CLIENT,
     upstream=lambda value, *, client=None: (
-        discord.PartialEmoji.from_str(value, client=client)  # pyright: ignore[reportCallIssue]
-        if client is not None
-        else discord.PartialEmoji.from_str(value)
+        discord.PartialEmoji.from_str(value, client=client) if client is not None else discord.PartialEmoji.from_str(value)
     ),
 )
 def partial_emoji_from_str(value: str, *, client: discord.Client | None = None) -> discord.PartialEmoji:
@@ -117,7 +115,7 @@ def interaction_custom_id(interaction: discord.Interaction) -> str | None:
     """:attr:`discord.Interaction.custom_id`: the custom ID of the component or modal that triggered this interaction."""
     if interaction.type not in (discord.InteractionType.component, discord.InteractionType.modal_submit):
         return None
-    return (interaction.data or {}).get('custom_id')  # pyright: ignore[reportReturnType]
+    return (interaction.data or {}).get('custom_id')
 
 
 @redirects_to(

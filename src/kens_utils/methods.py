@@ -19,7 +19,7 @@ from discord.utils import MISSING
 from .clock import now, utcnow
 from .constants import (
     CODEBLOCK_LANGUAGES,
-    DEFAULT_FOOTER_NAME,  # noqa: F401 - tests import it from here
+    DEFAULT_FOOTER_NAME,  # pyright: ignore[reportUnusedImport]  # noqa: F401 - tests import it from here
     DISCORD_FILE_SIZE_LIMIT,
     RE_URL,
     CodeblockLanguage,
@@ -31,7 +31,7 @@ from .settings import settings
 from .views import SendModalView
 
 if TYPE_CHECKING:
-    from collections.abc import Hashable, Iterable, Sequence
+    from collections.abc import Hashable, Iterable, Mapping, Sequence
 
     from discord.abc import Snowflake as DiscordSnowflake
     from discord.activity import ActivityTypes
@@ -134,7 +134,7 @@ def makeembed(
     embed = discord.Embed()
     # if title is not None:
     if title:
-        embed.title = title
+        embed.title = str(title)
     # if timestamp is not None:
     if timestamp:
         embed.timestamp = timestamp
@@ -143,10 +143,10 @@ def makeembed(
         embed.color = color
     # if description is not None:
     if description:
-        embed.description = description
+        embed.description = str(description)
     # if url is not None:
     if url:
-        embed.url = url
+        embed.url = str(url)
     if author is not None:
         embed.set_author(name=author, url=author_url, icon_url=author_icon_url)
     if footer is not None:
@@ -551,12 +551,12 @@ def snowflake_timestamp(snowflake: int | str) -> datetime.datetime:
 
 def get_any_key(
     keys: Iterable[Hashable],
-    d: dict[Hashable, Any],
+    d: Mapping[Any, Any],
     *,
     default: Any = None,
     case_sensitive: bool = False,
     try_spaces: bool = False,
-) -> tuple[Any, Hashable]:
+) -> tuple[Any, Any]:
     """Tries to get any key from the provided dictionary.
 
     Parameters
@@ -585,9 +585,9 @@ def get_any_key(
         search_key = key
         if not case_sensitive and isinstance(search_key, str):
             search_key = search_key.lower()
-            d_keys: dict = {k.lower(): v for k, v in d.items() if isinstance(k, str)}
+            d_keys: Mapping[Any, Any] = {k.lower(): v for k, v in d.items() if isinstance(k, str)}
         else:
-            d_keys: dict = d
+            d_keys = d
 
         if try_spaces and isinstance(search_key, str):
             SPACING_CHARS = [' ', '_', '-']
@@ -1087,7 +1087,8 @@ async def send_modal_hybrid(ctx: ContextU, modal: discord.ui.Modal, *args, **kwa
     """
 
     if ctx.interaction:
-        return await ctx.interaction.response.send_modal(modal)
+        await ctx.interaction.response.send_modal(modal)
+        return None
 
     if not args and 'embed' not in kwargs.keys():  # no content, no embed
         kwargs['embed'] = makeembed_bot(description='Click the button below to open the modal/form.')

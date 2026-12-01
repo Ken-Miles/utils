@@ -41,8 +41,6 @@ from .context import ContextU
 from .tree import MentionableTree
 
 if TYPE_CHECKING:
-    from src.kens_utils._types.types import DiscordClientT
-
     from .cog import CogU
 
 # fmt: off
@@ -75,7 +73,7 @@ class BotBaseU(BotBase, GroupMixin[None]):
         return super().get_cog(name)  # type: ignore
 
     @property
-    def tree(self) -> MentionableTree[DiscordClientT]:
+    def tree(self) -> MentionableTree[Any]:
         """Overrides the base tree property to be the custom MentionableTree.
         This helps with better typing and typehinting for all tree-related operations."""
         return super().tree  # type: ignore

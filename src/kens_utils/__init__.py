@@ -8,7 +8,7 @@ __version__ = '2.3.0'
 try:
     from pkgutil import extend_path
 
-    __path__  # raises NameError if not a package yet
+    __path__  # pyright: ignore[reportUnusedExpression]  # raises NameError if not a package yet
 except NameError:
     pass
 else:

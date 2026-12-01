@@ -117,7 +117,7 @@ class EmojiConverter(commands.EmojiConverter):
                     result = None
 
             if result is None:
-                result = emoji.get_emoji_by_name(argument)
+                result = emoji.get_emoji_by_name(argument)  # pyright: ignore[reportPrivateImportUsage]  # exported at runtime, not in emoji's __all__
                 if result:
                     result = discord.PartialEmoji.from_str(result)
                 else:

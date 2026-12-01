@@ -148,11 +148,11 @@ def cache(
                 except KeyError:
                     continue
 
-        wrapper.cache = _internal_cache
-        wrapper.get_key = lambda *args, **kwargs: _make_key(args, kwargs)
-        wrapper.invalidate = _invalidate
-        wrapper.get_stats = _stats
-        wrapper.invalidate_containing = _invalidate_containing
+        wrapper.cache = _internal_cache  # pyright: ignore[reportAttributeAccessIssue]
+        wrapper.get_key = lambda *args, **kwargs: _make_key(args, kwargs)  # pyright: ignore[reportAttributeAccessIssue]
+        wrapper.invalidate = _invalidate  # pyright: ignore[reportAttributeAccessIssue]
+        wrapper.get_stats = _stats  # pyright: ignore[reportAttributeAccessIssue]
+        wrapper.invalidate_containing = _invalidate_containing  # pyright: ignore[reportAttributeAccessIssue]
         return wrapper  # type: ignore
 
     return decorator

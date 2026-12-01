@@ -49,17 +49,17 @@ class MaybeManagedLoop(Loop, Generic[LF]):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         _, ignore_management_key = get_any_key(
             ['ignore_management', 'managed', 'is_managed'], kwargs, default=None, try_spaces=True
-        )  # type: ignore STRINGS ARE HASHABLE STUPID TYPE CHECKER
+        )
         if ignore_management_key:
             self._managed = kwargs.pop(ignore_management_key)
 
         _, disabled_key = get_any_key(
             ['is_disabled', 'disabled', 'ignored', 'is_ignored'], kwargs, default=None, try_spaces=True
-        )  # type: ignore STRINGS ARE HASHABLE STUPID TYPE CHECKER
+        )
         if disabled_key:
             self._disabled = kwargs.pop(disabled_key)
 
-        _, load_when_key = get_any_key(['load_when', 'start_when'], kwargs, default=None, try_spaces=True)  # type: ignore STRINGS ARE HASHABLE STUPID TYPE CHECKER
+        _, load_when_key = get_any_key(['load_when', 'start_when'], kwargs, default=None, try_spaces=True)
         if load_when_key:
             self._load_when = kwargs.pop(load_when_key)
 
@@ -95,7 +95,8 @@ class MaybeManagedLoop(Loop, Generic[LF]):
     # this logic was moved to the cog
     def _register_to_cog(self, cog: CogU) -> None:
         """Registers the loop to the cog."""
-        if not self._ignore_management and self not in cog.__loop_functions:
+        # _managed=True means "ignore management", as in _should_load
+        if not self._managed and self not in cog.__loop_functions:
             cog.__loop_functions.append(self)
         return None
 

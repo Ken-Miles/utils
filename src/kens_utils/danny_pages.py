@@ -163,7 +163,11 @@ class RoboPages(discord.ui.View):
             embed.add_field(name='User', value=f'{interaction.user} ({interaction.user.id})')
             embed.add_field(name='Guild', value=f'{interaction.guild} ({interaction.guild_id})')
             embed.add_field(name='Channel', value=f'{interaction.channel} ({interaction.channel_id})')
-            await self.ctx.bot.stats_webhook.send(embed=embed)
+            # The Statistics cog lives in the bot app, not this package, so look up its webhook duck-typed.
+            webhook: discord.Webhook | None = getattr(self.ctx.bot.get_cog('Statistics'), 'webhook', None)
+            if webhook is None:
+                return
+            await webhook.send(embed=embed)
         except discord.HTTPException:
             pass
 

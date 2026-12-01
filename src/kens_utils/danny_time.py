@@ -74,14 +74,14 @@ class ShortTime:
         data = {k: int(v) for k, v in match.groupdict(default=0).items()}
         # assert isinstance(data, Dict[str, datetime.date])
         now = now or utcnow()
-        self.dt = now + relativedelta(**data)
+        self.dt = now + relativedelta(**data)  # pyright: ignore[reportArgumentType]  # ** of dict[str, int] matches dt1/dt2
         if tzinfo is not datetime.timezone.utc:
             self.dt = self.dt.astimezone(tzinfo)
 
     @classmethod
     async def convert(cls, ctx: Context, argument: str) -> Self:
         tzinfo = datetime.timezone.utc
-        reminder = ctx.bot.reminder
+        reminder = ctx.bot.reminder  # pyright: ignore[reportAttributeAccessIssue]  # reminder is attached by the bot app
         if reminder is not None:
             tzinfo = await reminder.get_tzinfo(ctx.author.id)
         return cls(argument, now=ctx.message.created_at, tzinfo=tzinfo)
@@ -95,9 +95,9 @@ class RelativeDelta(app_commands.Transformer, commands.Converter):
             raise ValueError('invalid time provided')
 
         data = {k: int(v) for k, v in match.groupdict(default=0).items()}
-        return relativedelta(**data)
+        return relativedelta(**data)  # pyright: ignore[reportArgumentType]  # ** of dict[str, int] matches dt1/dt2
 
-    async def convert(self, ctx: Context, argument: str) -> relativedelta:  # type: ignore
+    async def convert(self, ctx: Context, argument: str) -> relativedelta:
         try:
             return self.__do_conversion(argument)
         except ValueError as e:
@@ -122,10 +122,10 @@ class HumanTime:
     ):
         now = now or utcnow().astimezone(tzinfo)
         dt, status = self.calendar.parseDT(argument, sourceTime=now, tzinfo=None)
-        if not status.hasDateOrTime:
+        if not status.hasDateOrTime:  # pyright: ignore[reportAttributeAccessIssue]  # parsedatetime's stub types status as int
             raise commands.BadArgument('invalid time provided, try e.g. "tomorrow" or "3 days"')
 
-        if not status.hasTime:
+        if not status.hasTime:  # pyright: ignore[reportAttributeAccessIssue]  # parsedatetime's stub types status as int
             # replace it with the current time
             dt = dt.replace(
                 hour=now.hour,
@@ -255,7 +255,7 @@ class UserFriendlyTime(commands.Converter):
         regex = ShortTime.compiled
         now = ctx.message.created_at
 
-        reminder = ctx.bot.reminder
+        reminder = ctx.bot.reminder  # pyright: ignore[reportAttributeAccessIssue]  # reminder is attached by the bot app
         tzinfo = datetime.timezone.utc
         if reminder is not None:
             tzinfo = await reminder.get_tzinfo(ctx.author.id)
@@ -264,7 +264,7 @@ class UserFriendlyTime(commands.Converter):
         if match is not None and match.group(0):
             data = {k: int(v) for k, v in match.groupdict(default=0).items()}
             remaining = argument[match.end() :].strip()
-            dt = now + relativedelta(**data)
+            dt = now + relativedelta(**data)  # pyright: ignore[reportArgumentType]  # ** of dict[str, int] matches dt1/dt2
             result = FriendlyTimeResult(dt.astimezone(tzinfo))
             await result.ensure_constraints(ctx, self, now, remaining)
             return result

@@ -55,7 +55,7 @@ def _wrap_init(__init__: BaseViewInit[P, T]) -> BaseViewInit[P, T]:
     @functools.wraps(__init__)
     def wrapped(self: BaseView, *args: P.args, **kwargs: P.kwargs) -> T:
         result = __init__(self, *args, **kwargs)
-        self._add_menu_children()  # pyright: ignore[reportPrivateUsage]
+        self._add_menu_children()
         return result
 
     return wrapped
@@ -138,7 +138,7 @@ class Stop(discord.ui.Button['BaseView']):
                 child.disabled = True  # type: ignore
 
         self.parent.stop()
-        return await interaction.response.edit_message(view=self.parent)
+        await interaction.response.edit_message(view=self.parent)
 
 
 class GoHome(discord.ui.Button['BaseView']):
@@ -328,11 +328,11 @@ class CommandSelecter(discord.ui.Select['BaseView']):
 
         command = self._command_mapping[selected[0]]
         if isinstance(command, commands.Group):
-            view = HelpGroup(command, **self.parent.dump_kwargs())  # type: ignore
+            view = HelpGroup(command, **self.parent.dump_kwargs())
         else:
-            view = HelpCommand(command, **self.parent.dump_kwargs())  # type: ignore
+            view = HelpCommand(command, **self.parent.dump_kwargs())
 
-        return await interaction.response.edit_message(embed=view.embed, view=view)
+        await interaction.response.edit_message(embed=view.embed, view=view)
 
 
 class CogSelecter(discord.ui.Select['BaseView']):
@@ -391,7 +391,7 @@ class CogSelecter(discord.ui.Select['BaseView']):
             cog=current_cog,
             **self.parent.dump_kwargs(),
         )
-        return await interaction.response.edit_message(embed=view.embed, view=view)
+        await interaction.response.edit_message(embed=view.embed, view=view)
 
 
 class HelpGroup(BaseView):
@@ -510,7 +510,7 @@ class HelpView(BaseView):
         try:
             prefix = self.context.clean_prefix
         except AttributeError:
-            prefix = self.context.bot.user.mention  # type: ignore
+            prefix = self.context.bot.user.mention
 
         getting_help: list[str] = [
             f'Use `{prefix}help <command>` for more info on a command.',
@@ -521,11 +521,11 @@ class HelpView(BaseView):
 
         embed = discord.Embed(
             title='Bot Help Menu',
-            description=f"Hello, I'm {self.context.bot.user.mention}! A general purpose bot for all your needs.",  # type: ignore
+            description=f"Hello, I'm {self.context.bot.user.mention}! A general purpose bot for all your needs.",
         )
         embed.set_author(
             name=self.context.bot.user.name,
-            icon_url=self.context.bot.user.display_avatar.url,  # type: ignore
+            icon_url=self.context.bot.user.display_avatar.url,
         )
         embed.add_field(name='Getting Help', value='\n'.join(getting_help), inline=False)
         return embed
@@ -557,7 +557,7 @@ class Help(commands.HelpCommand):
 
         return cogs
 
-    async def send_bot_help(self, mapping: Mapping[Cog | None, list[CommandType]]) -> discord.Message:  # type: ignore
+    async def send_bot_help(self, mapping: Mapping[Cog | None, list[CommandType]]) -> discord.Message:
         """|coro|
         A method used to send the bot's main help message.
         Parameters
@@ -576,7 +576,7 @@ class Help(commands.HelpCommand):
         )
         return await self.context.send(embed=view.embed, view=view)
 
-    async def send_cog_help(self, cog: Cog, /) -> discord.Message:  # type: ignore
+    async def send_cog_help(self, cog: Cog, /) -> discord.Message:
         """|coro|
         A method used to send the cog help message for the given cog.
         Parameters
@@ -591,7 +591,7 @@ class Help(commands.HelpCommand):
         view = HelpCog(cog, context=self.context)
         return await self.context.send(embed=view.embed, view=view)
 
-    async def send_group_help(self, group: GroupType, /) -> discord.Message:  # type: ignore
+    async def send_group_help(self, group: GroupType, /) -> discord.Message:
         """|coro|
         A method used to display the help message for the given group.
         Parameters
@@ -606,7 +606,7 @@ class Help(commands.HelpCommand):
         view = HelpGroup(group, context=self.context)
         return await self.context.send(embed=view.embed, view=view)
 
-    async def send_command_help(self, command: CommandType, /) -> discord.Message:  # type: ignore
+    async def send_command_help(self, command: CommandType, /) -> discord.Message:
         """|coro|
         A method used to display the help message for the given command.
         Parameters
@@ -621,7 +621,7 @@ class Help(commands.HelpCommand):
         view = HelpCommand(command, context=self.context)
         return await self.context.send(embed=view.embed, view=view)
 
-    async def command_not_found(self, string: str, /) -> str:  # type: ignore
+    async def command_not_found(self, string: str, /) -> str:
         """|coro|
         A coroutine called when a command is not found. This will return any matches that are similar
         to what was searched for.
@@ -637,12 +637,12 @@ class Help(commands.HelpCommand):
         matches = [c.qualified_name for c in self.context.bot.commands]
         matches.extend(c.qualified_name for c in self.context.bot.cogs.values())
 
-        maybe_found = await self.context.bot.wrap(difflib.get_close_matches, string, matches, n=1, cutoff=0.01)  # type: ignore
+        maybe_found = await self.context.bot.wrap(difflib.get_close_matches, string, matches, n=1, cutoff=0.01)
         return (
             f'The command / group called "{string}" was not found. Maybe you meant `{self.context.prefix}{maybe_found[0]}`?'
         )
 
-    async def subcommand_not_found(self, command: CommandType, string: str, /) -> str:  # type: ignore
+    async def subcommand_not_found(self, command: CommandType, string: str, /) -> str:
         """|coro|
         A coroutine called when a subcommand is not found. This will return any matches that are similar
         to what was searched for.
@@ -662,7 +662,7 @@ class Help(commands.HelpCommand):
         if isinstance(command, commands.Group):
             maybe_found = await self.context.bot.wrap(
                 difflib.get_close_matches, string, [c.qualified_name for c in command.commands], n=1, cutoff=0.01
-            )  # type: ignore
+            )
             fmt.append(f'Maybe you meant `{maybe_found[0]}`?')
 
         return ''.join(fmt)

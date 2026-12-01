@@ -72,7 +72,7 @@ def _upstream_fetch_permissions_for(scope, target, *, implicit: bool = True):
     _target_kind(target)  # same TypeError as the helper, before any request
     if isinstance(scope, discord.Guild):
         return scope.fetch_permissions_for(target)  # pyright: ignore[reportAttributeAccessIssue]
-    return scope.fetch_permissions_for(target, implicit=implicit)  # pyright: ignore[reportAttributeAccessIssue]
+    return scope.fetch_permissions_for(target, implicit=implicit)
 
 
 # the availability checks are lambdas so they read the flags at call time (tests can change them)

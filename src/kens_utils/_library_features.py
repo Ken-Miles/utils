@@ -140,7 +140,7 @@ def redirects_to(
         else:
             note = f'Backport. On a discord.py that has this built in, it calls ``{replacement}``.\n\n'
         wrapper.__doc__ = note + inspect.cleandoc(func.__doc__ or '')
-        wrapper.library_feature = feature  # pyright: ignore[reportFunctionMemberAccess]
+        wrapper.library_feature = feature  # pyright: ignore[reportAttributeAccessIssue]
         return wrapper
 
     return decorator

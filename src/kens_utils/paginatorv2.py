@@ -35,13 +35,10 @@ __all__ = (
 # fmt: on
 
 if TYPE_CHECKING:
+    from discord.ext.commands import Context as _Context
     from typing_extensions import Self
 
     from .context import ContextU
-
-    Interaction = discord.Interaction[Any]
-
-    from discord.ext.commands import Context as _Context
 
     Context = _Context[Any]
 
@@ -122,7 +119,7 @@ class BaseButtonPaginatorV2(discord.ui.LayoutView, Generic[PageT_co]):
         self.go_to_button: GoToPageButton | None = None
         if go_to_button:
             self.go_to_button_action_row = discord.ui.ActionRow(id=374)
-            self.go_to_button = GoToPageButton(self)
+            self.go_to_button = GoToPageButton(self)  # pyright: ignore[reportArgumentType]  # v1 typed paginator; v2 is duck-compatible
             self.go_to_button_action_row.add_item(self.go_to_button)
             self.add_item(self.go_to_button_action_row)
 
@@ -210,8 +207,9 @@ class BaseButtonPaginatorV2(discord.ui.LayoutView, Generic[PageT_co]):
         assert hasattr(self, 'previous_page') and hasattr(self, 'next_page'), (
             'You must add the previous_page and next_page buttons to the paginator.'
         )
-        self.previous_page.disabled = self.max_pages < 2 or self.current_page <= 0
-        self.next_page.disabled = self.max_pages < 2 or self.current_page >= self.max_pages - 1
+        # hasattr above asserts these exist; subclasses define them as decorated buttons pyright cannot narrow.
+        self.previous_page.disabled = self.max_pages < 2 or self.current_page <= 0  # pyright: ignore[reportAttributeAccessIssue]
+        self.next_page.disabled = self.max_pages < 2 or self.current_page >= self.max_pages - 1  # pyright: ignore[reportAttributeAccessIssue]
         if self._container:
             self.add_item(self._container)
         if self._add_buttons_to_container:
