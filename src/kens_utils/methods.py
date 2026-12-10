@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime
 import difflib
+import logging
 import re
 import uuid
 from collections import Counter
@@ -16,7 +17,7 @@ import discord
 from discord import app_commands
 from discord.utils import MISSING
 
-from .clock import now, time, utcnow
+from .clock import UTC, now, time, utcnow
 from .constants import (
     CODEBLOCK_LANGUAGES,
     DISCORD_FILE_SIZE_LIMIT,
@@ -42,6 +43,8 @@ if TYPE_CHECKING:
 
     from .context import ContextU
 
+logger = logging.getLogger(__name__)
+
 # fmt: off
 __all__ = (
     'makeembed',
@@ -55,9 +58,11 @@ __all__ = (
     'dchyperlink',
     'parse_discord_snowflake',
     'snowflake_timestamp',
+    'UTC',
     'utcnow',
     'now',
     'time',
+    'read_asset',
     'get_any_key',
     'create_codeblock',
     '_autocomplete',
@@ -822,6 +827,31 @@ def user_nameplate(user: discord.User | discord.Member, /) -> discord.Collectibl
     if discord.version_info < (2, 7):
         return None
     return next((c for c in user.collectibles if c.type is discord.CollectibleType.nameplate), None)
+
+
+async def read_asset(asset: discord.Asset | None, /) -> bytes | None:
+    """Reads a Discord asset, such as an avatar, icon, banner or splash, into bytes.
+
+    Any error while reading is logged and ``None`` is returned, so one unreadable asset
+    (for example an icon Discord has removed) cannot abort the caller.
+
+    Parameters
+    ----------
+    asset: Optional[:class:`discord.Asset`]
+        The asset to read. ``None`` returns ``None`` without a request.
+
+    Returns
+    -------
+    Optional[:class:`bytes`]
+        The raw bytes of the asset, or ``None`` if it is missing or could not be read.
+    """
+    if not asset:
+        return None
+    try:
+        return await asset.read()
+    except Exception:
+        logger.exception('Failed to read Discord asset %s', getattr(asset, 'url', asset))
+        return None
 
 
 @lru_cache(maxsize=1000)
